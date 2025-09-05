@@ -8,12 +8,16 @@ import { useOffersDetails } from './logic/useOffersDetails';
 import VCarousel from 'UiKit/components/VCarousel.vue';
 import { useGlobalLoader } from 'UiKit/store/useGlobalLoader';
 
-const VBadge = defineAsyncComponent({
-  loader: () => import('UiKit/components/Base/VBadge/VBadge.vue'),
-});
+// const VBadge = defineAsyncComponent({
+//   loader: () => import('UiKit/components/Base/VBadge/VBadge.vue'),
+// });
 const VBreadcrumbs = defineAsyncComponent({
   loader: () => import('UiKit/components/VBreadcrumb/VBreadcrumbsList.vue'),
   hydrate: hydrateOnVisible(),
+});
+
+const VSocialLinks = defineAsyncComponent({
+  loader: () => import('UiKit/components/VSocialLinks/VSocialLinks.vue'),
 });
 
 const props = defineProps({
@@ -28,7 +32,7 @@ const props = defineProps({
 const emit = defineEmits(['invest']);
 
 const offerRef = computed(() => props.offer);
-const { breadcrumbsList, tags, carouselFiles, frontmatter } = useOffersDetails(offerRef);
+const { breadcrumbsList, carouselFiles, frontmatter, socialLinks } = useOffersDetails(offerRef);
 
 useGlobalLoader().hide();
 </script>
@@ -67,7 +71,7 @@ useGlobalLoader().hide();
           />
         </div>
         <VSkeleton
-          v-if="!(offer?.website || offer?.city || offer?.state)"
+          v-if="!(offer?.website || offer?.city || offer?.state || socialLinks.length > 0)"
           height="45px"
           width="100%"
           class="offer-details__additional-info-wrap"
@@ -96,7 +100,7 @@ useGlobalLoader().hide();
               {{ offer?.website?.replace('https://', '')?.replace('/', '') }}
             </a>
           </div>
-          <ul class="offer-details__tags-wrap">
+          <!-- <ul class="offer-details__tags-wrap">
             <VBadge
               v-for="(tag, index) in tags"
               :key="index"
@@ -106,7 +110,12 @@ useGlobalLoader().hide();
             >
               {{ tag }}
             </VBadge>
-          </ul>
+          </ul> -->
+          <VSocialLinks
+            v-if="socialLinks.length > 0"
+            :social-list="socialLinks"
+            class="offer-details__social-links"
+          />
         </div>
         <OfferDetailsSide
           :loading="loading"
@@ -115,6 +124,7 @@ useGlobalLoader().hide();
           @invest="emit('invest')"
         />
         <OffersDetailsContent
+          v-if="offer"
           :offer="offer"
           :loading="loading"
           class="offer-details__content"
@@ -221,6 +231,28 @@ useGlobalLoader().hide();
 
   &__city {
     color: $gray-80;
+    flex-shrink: 0;
+  }
+
+  &__social-links {
+      color: $gray-70;
+      gap: 10px;
+      width: auto;
+      
+      &__item {
+        &:hover {
+          color: $primary;
+        }
+      }
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      a {
+        margin-right: 0;
+      }
   }
 
   &__breadcrumbs {

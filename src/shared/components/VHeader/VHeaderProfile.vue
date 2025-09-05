@@ -75,6 +75,7 @@ const imageID = computed(() => getUserState.value.data?.image_link_id);
 
 <style lang="scss">
 @use 'UiKit/styles/_variables.scss' as *;
+
 .v-header-profile {
   $root: &;
 
@@ -149,5 +150,11 @@ const imageID = computed(() => getUserState.value.data?.image_link_id);
       z-index: 0;
     }
   }
+}
+
+.v-dropdown-menu-item {
+    &.is--border-top {
+      border-top: 1px solid $gray-40;
+    }
 }
 </style>

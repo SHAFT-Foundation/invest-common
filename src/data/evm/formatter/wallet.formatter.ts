@@ -1,4 +1,8 @@
-import { IEvmWalletDataResponse, IEvmWalletDataFormatted, EvmWalletStatusTypes } from '../evm.types';
+import {
+  IEvmWalletDataResponse, IEvmWalletDataFormatted, EvmWalletStatusTypes, IEvmWalletBalances,
+  IEvmTransactionDataFormatted,
+} from '../evm.types';
+import { EvmTransactionFormatter } from './transactions.formatter';
 
 export class EvmWalletFormatter {
   private data: IEvmWalletDataResponse;
@@ -49,16 +53,34 @@ export class EvmWalletFormatter {
   }
 
   get pendingIncomingBalance() {
-    return Number(this.data.pending_incoming_balance) || 0;
+    return Number(this.data.inc_balance) || 0;
   }
 
   get pendingOutcomingBalance() {
-    return Number(this.data.pending_outcoming_balance) || 0;
+    return Number(this.data.out_balance) || 0;
   }
 
   format(): IEvmWalletDataFormatted {
+    // Normalize balances to an array regardless of backend shape (array or map)
+    let balancesArray: IEvmWalletBalances[] = [];
+    const rawBalances: any = (this.data as any).balances;
+    balancesArray = Object.values(rawBalances).map((b: any) => ({
+      ...b,
+      address: String(b.address),
+      amount: Number(b.amount ?? 0),
+      symbol: String(b.symbol ?? ''),
+      name: b.name ? String(b.name) : undefined,
+      icon: b.icon ? String(b.icon) : undefined,
+    }));
+
+    // Format transactions using the transaction formatter
+    const formattedTransactions: IEvmTransactionDataFormatted[] = this.data.transactions.map(transaction => 
+      new EvmTransactionFormatter(transaction).format()
+    );
+
     return {
-      ...this.data,
+      ...(this.data as any),
+      balances: balancesArray,
       isStatusCreated: this.isStatusCreated,
       isStatusVerified: this.isStatusVerified,
       isStatusError: this.isStatusError,
@@ -69,6 +91,9 @@ export class EvmWalletFormatter {
       isStatusAnyError: this.isStatusAnyError,
       currentBalance: this.currentBalance,
       totalBalance: this.totalBalance,
+      pendingIncomingBalance: this.pendingIncomingBalance,
+      pendingOutcomingBalance: this.pendingOutcomingBalance,
+      formattedTransactions,
     };
   }
 }

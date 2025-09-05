@@ -19,40 +19,43 @@ export enum EvmTransactionStatusTypes {
 export enum EvmTransactionTypes {
   withdrawal = 'withdrawal',
   deposit = 'deposit',
-  investment = 'investment',
-  distribution = 'distribution',
-  fee = 'fee',
-  market = 'market',
-  sale = 'sale',
-  return = 'return',
+  exchange = 'exchange',
+}
+
+// Backend may return balances as a map keyed by token address
+export type IEvmWalletBalancesMap = Record<string, {
+  address: string;
+  amount: number | string;
+  symbol: string;
+  name?: string;
+  icon?: string;
+  price_per_usd?: number;
+}>;
+
+export interface IEvmWalletBalances {
+  address: string;
+  amount: number;
+  symbol: string;
+  name?: string;
+  icon?: string;
+  price_per_usd?: number;
 }
 
 export interface IEvmWalletDataResponse {
   id: number;
   status: EvmWalletStatusTypes;
-  balance: number;
-  pending_incoming_balance: number;
-  pending_outcoming_balance: number;
+  balance: string;
+  inc_balance: number;
+  out_balance: number;
   address: string;
-  balances: Array<{
-    token: string;
-    amount: number;
-    symbol: string;
-  }>;
+  balances: IEvmWalletBalancesMap;
+  transactions: IEvmTransactionDataResponse[];
+  created_at: string;
+  updated_at: string;
 }
 
-export interface IEvmWalletDataFormatted {
-  id: number;
-  status: EvmWalletStatusTypes;
-  balance: number;
-  pending_incoming_balance: number;
-  pending_outcoming_balance: number;
-  address: string;
-  balances: Array<{
-    token: string;
-    amount: number;
-    symbol: string;
-  }>;
+export interface IEvmWalletDataFormatted extends Omit<IEvmWalletDataResponse, 'balances'> {
+  balances: IEvmWalletBalances[];
   isStatusCreated: boolean;
   isStatusVerified: boolean;
   isStatusError: boolean;
@@ -63,46 +66,77 @@ export interface IEvmWalletDataFormatted {
   isStatusAnyError: boolean;
   currentBalance: number;
   totalBalance: number;
+  pendingIncomingBalance: number;
+  pendingOutcomingBalance: number;
+  formattedTransactions: IEvmTransactionDataFormatted[];
+}
+
+export interface IEvmWalletAmount {
+  value: string;
+  currency: string;
 }
 
 export interface IEvmTransactionDataResponse {
   id: number;
-  status: EvmTransactionStatusTypes;
+  user_id: number;
+  dest_wallet_id: number | null;
+  source_wallet_id: number | null;
+  investment_id: number | null;
   type: EvmTransactionTypes;
-  amount: {
-    value: string;
-    currency: string;
-  };
-  source_wallet_id: number;
-  dest_wallet_id: number;
-  entity_id: number;
-  updated_at: string;
+  amount: string;
+  network: string;
+  status: EvmTransactionStatusTypes;
+  transaction_tx: string;
   created_at: string;
+  updated_at: string;
 }
 
-export interface IEvmTransactionDataFormatted {
-  id: number;
-  status: EvmTransactionStatusTypes;
-  type: EvmTransactionTypes;
-  amount: {
-    value: string;
-    currency: string;
-  };
-  source_wallet_id: number;
-  dest_wallet_id: number;
-  entity_id: number;
-  updated_at: string;
-  created_at: string;
+export interface IEvmTransactionDataFormatted extends IEvmTransactionDataResponse {
   isStatusPending: boolean;
   isStatusProcessed: boolean;
   isStatusFailed: boolean;
   isStatusCancelled: boolean;
+  isStatusWait: boolean;
+  submitted_at_date: string;
+  submitted_at_time: string;
+  updated_at_date: string;
+  updated_at_time: string;
+  statusColor?: string;
+  statusText?: string;
+  
+  // Type checking helpers
+  isTypeWithdrawal: boolean;
   isTypeDeposit: boolean;
-  isTypeWithdraw: boolean;
-  isTypeInvestment: boolean;
-  isTypeDistribution: boolean;
-  isTypeFee: boolean;
-  isTypeSale: boolean;
-  isTypeReturn: boolean;
-  isTypeMarket: boolean;
+  isTypeExchange: boolean;
+  
+  // Formatted display values
+  typeFormatted: string;
+  amountFormatted: string;
+  networkFormatted: string;
+  tagColor?: string;
+}
+
+export interface IEvmWithdrawRequestBody {
+  amount: number;
+  token: string; // token address or symbol depending on backend contract
+  to: string; // destination wallet address
+  wallet_id: number;
+}
+
+export interface IEvmExchangeRequestBody {
+  from: string; // source token address or symbol
+  to: string; // destination token address or symbol
+  amount: number; // amount to exchange
+  wallet_id: number;
+}
+
+export interface IEvmExchangeResponse {
+  transaction_id: string;
+  from_token: string;
+  to_token: string;
+  from_amount: number;
+  to_amount: number;
+  exchange_rate: number;
+  status: EvmTransactionStatusTypes;
+  estimated_gas_fee?: number;
 }

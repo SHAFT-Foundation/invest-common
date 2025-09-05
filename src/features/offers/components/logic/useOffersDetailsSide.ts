@@ -6,11 +6,12 @@ import { useRepositoryFiler } from 'InvestCommon/data/filer/filer.repository';
 import { FilerFormatter } from 'InvestCommon/data/filer/filer.formatter';
 
 export interface ReadOnlyInfoItem {
-  title: string;
+  title?: string;
   text?: string;
   value?: string;
   tooltip?: string;
 }
+
 
 export function useOffersDetailsSide(offerRef: Ref<IOfferFormatted | undefined>) {
   const filerRepository = useRepositoryFiler();
@@ -27,12 +28,13 @@ export function useOffersDetailsSide(offerRef: Ref<IOfferFormatted | undefined>)
       text: offerRef.value?.pricePerShareFormatted,
     },
     {
-      title: 'Pre-Money Valuation:',
+      title: offerRef.value?.valuationLabel,
       text: offerRef.value?.valuationFormatted,
     },
     {
       title: 'Security Type:',
       text: offerRef.value?.securityTypeFormatted,
+      tooltip: offerRef.value?.securityTypeTooltip,
     },
     {
       title: 'Interest Rate:',
@@ -54,6 +56,47 @@ export function useOffersDetailsSide(offerRef: Ref<IOfferFormatted | undefined>)
       title: 'Close Date:',
       text: offerRef.value?.closeAtFormatted,
       tooltip: 'Closing offer date may vary depending on factors such as property type, financing conditions, buyer readiness, or legal requirements.',
+    },
+    {
+      title: 'Voting Rights:',
+      text: offerRef.value?.votingRightsFormatted,
+    },
+    {
+      title: 'Liquidation Preference:',
+      text: offerRef.value?.liquidationPreferenceFormatted,
+    },
+    {
+      title: 'Dividend Type:',
+      text: offerRef.value?.dividendTypeFormatted,
+    },
+    {
+      title: 'Valuation Cap:',
+      text: offerRef.value?.valuationCapFormatted,
+    },
+    {
+      title: 'Discount Rate:',
+      text: offerRef.value?.discountRateFormatted,
+    },
+    {
+      title: 'Interest Rate:',
+      text: offerRef.value?.interestRateFormatted,
+    },
+    {
+      title: 'Maturity Date:',
+      text: offerRef.value?.maturityDateFormatted,
+    },
+    {
+      title: 'Interest Rate (APY):',
+      text: offerRef.value?.interestRateApyFormatted,
+    },
+    {
+      title: 'Payment Schedule:',
+      text: offerRef.value?.paymentScheduleFormatted,
+      tooltip: 'Payment schedule refers to how often interest payments are made to investors (e.g., monthly, quarterly, annually, or at maturity',
+    },
+    {
+      title: 'Term Length:',
+      text: offerRef.value?.termLengthFormatted,
     },
   ]));
 
